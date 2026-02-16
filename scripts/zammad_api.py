@@ -165,11 +165,36 @@ def cmd_ticket_get(args):
 
 
 def cmd_ticket_search(args):
+    params = {"query": args.query}
+    if args.page is not None:
+        params["page"] = args.page
+    if args.per_page is not None:
+        params["per_page"] = args.per_page
+    if args.with_total_count:
+        params["with_total_count"] = "true"
+    if args.only_total_count:
+        params["only_total_count"] = "true"
+    if args.sort_by is not None:
+        params["sort_by"] = args.sort_by
+    if args.order_by is not None:
+        params["order_by"] = args.order_by
+
     status, data = request_json(
         "GET",
         "/api/v1/tickets/search",
         auth=args.auth,
-        params={"query": args.query},
+        params=params,
+    )
+    print(json.dumps({"status": status, "data": data}, indent=2, sort_keys=True))
+
+
+def cmd_ticket_search_state(args):
+    query = f"state.name:{args.state}"
+    status, data = request_json(
+        "GET",
+        "/api/v1/tickets/search",
+        auth=args.auth,
+        params={"query": query},
     )
     print(json.dumps({"status": status, "data": data}, indent=2, sort_keys=True))
 
@@ -255,7 +280,17 @@ def build_parser():
 
     sp = sub.add_parser("ticket-search", help="Search tickets")
     sp.add_argument("--query", required=True)
+    sp.add_argument("--page", type=int, help="Result page number")
+    sp.add_argument("--per-page", dest="per_page", type=int, help="Results per page")
+    sp.add_argument("--with-total-count", action="store_true", help="Include total count in search response")
+    sp.add_argument("--only-total-count", action="store_true", help="Return only total count")
+    sp.add_argument("--sort-by", help="Sort field")
+    sp.add_argument("--order-by", choices=["ASC", "DESC"], help="Sort direction")
     sp.set_defaults(fn=cmd_ticket_search)
+
+    sp = sub.add_parser("ticket-search-state", help="Search tickets by state name")
+    sp.add_argument("--state", required=True, choices=["new", "open", "pending reminder", "pending action", "closed"])
+    sp.set_defaults(fn=cmd_ticket_search_state)
 
     sp = sub.add_parser("ticket-create", help="Create a ticket")
     sp.add_argument("--title", required=True)

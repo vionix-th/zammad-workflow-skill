@@ -52,6 +52,8 @@ Examples:
   --ticket-id 123 \
   --subject "Update" \
   --body-file ./note.md
+
+./scripts/zammad_api.py ticket-search-state --state open
 ```
 
 Output format:
@@ -68,6 +70,11 @@ Output format:
 - The CLI supports `--auth user|admin`; this only selects a token, it does not grant capability by itself.
 - If an admin-only action is requested and permission is unclear, verify with a safe read first and report the result.
 
+## Search semantics
+- Use `ticket-search` for raw query expressions.
+- For state-filtered lookup on this instance, prefer `ticket-search-state --state ...` or explicit query fields (`state.name:open`, `state_id:2`).
+- Do not assume shorthand `state:open`/`state:new` will resolve consistently across instances.
+
 ## API notes (practical)
 - Auth header: `Authorization: Token token=<token>`
 - JSON writes: `Content-Type: application/json`
@@ -75,6 +82,11 @@ Output format:
 - Ticket article add: `POST /api/v1/ticket_articles`
 - Search: `GET /api/v1/tickets/search?query=...`
 - Known instance gotcha: using `customer_id` caused server-side 500; using `customer` (email/login) worked.
+
+## API references
+- Zammad API intro: https://docs.zammad.org/en/latest/api/intro.html
+- Zammad ticket endpoints: https://docs.zammad.org/en/latest/api/ticket/index.html
+- Zammad search syntax: https://docs.zammad.org/en/latest/user-guide/advanced-search.html
 
 ## Output contract
 - CLI output is authoritative: JSON `{status, data}`.
